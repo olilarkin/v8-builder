@@ -26,6 +26,12 @@
 └── v8_test.sh        # Test V8 library for Linux and macOS
 ```
 
+## Build Configuration
+
+The libraries for all platforms are built with pointer compression, which is V8's default for 64-bit targets, and without the sandbox (`v8_enable_sandbox=false`). A program that uses them defines `V8_COMPRESS_POINTERS` and does not define `V8_ENABLE_SANDBOX`.
+
+The sandbox is off because of what it does to `ArrayBuffer`: with it, a buffer's memory has to be inside the sandbox, so a program cannot give a script its own memory (audio samples, an image, a mapped GPU buffer) without copying it. `v8::ArrayBuffer::NewBackingStore(data, ...)` with memory from elsewhere is a fatal error in a sandboxed V8.
+
 ## Using the Windows Library
 
 `v8_Windows_x64.7z` and `v8_Windows_arm64.7z` hold V8's headers, `v8_monolith.lib` and the GN arguments it was built with (`gn-args_Windows.txt`).
@@ -35,7 +41,7 @@ V8 is built with clang-cl, but against Microsoft's C++ standard library (`use_cu
 A program that links it has to:
 
 - use the static release C runtime: `/MT`, or `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` in CMake. That goes for its debug configuration too, since the linker refuses to mix runtimes.
-- define `V8_COMPRESS_POINTERS` and `V8_ENABLE_SANDBOX`, which are on in the build. V8 stops at startup when the program and the library disagree.
+- define `V8_COMPRESS_POINTERS`, and not `V8_ENABLE_SANDBOX`: see below. V8 stops at startup when the program and the library disagree.
 - be compiled as C++20, with `/Zc:__cplusplus` for MSVC.
 - link `advapi32.lib`, `dbghelp.lib`, `winmm.lib` and `ws2_32.lib`.
 

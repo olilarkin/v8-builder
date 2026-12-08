@@ -25,11 +25,11 @@ rem std::unique_ptr) only link if V8 was built against the MSVC standard
 rem library.
 rem
 rem /MT: V8 is built with the static release C runtime, and what links it has
-rem to use the same one. The two defines have to match the build (pointer
-rem compression and the sandbox are on by default for 64-bit targets): V8
-rem stops at startup if they do not.
+rem to use the same one. The define has to match the build, in which pointer
+rem compression is on (the default for 64-bit targets) and the sandbox is off
+rem (args/Windows.gn): V8 stops at startup if a program defines otherwise.
 call cl.exe /nologo /EHsc /std:c++20 /Zc:__cplusplus /MT ^
-  /DV8_COMPRESS_POINTERS /DV8_ENABLE_SANDBOX ^
+  /DV8_COMPRESS_POINTERS ^
   /I"%dir%\v8" /I"%dir%\v8\include" ^
   /Fe".\hello-world" "%dir%\v8\samples\hello-world.cc" ^
   /link "%monolith%" ^

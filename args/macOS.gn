@@ -14,6 +14,10 @@ v8_enable_test_features=false
 
 v8_use_external_startup_data=false
 
+# No sandbox. With it, an ArrayBuffer can only use memory inside the sandbox,
+# so a program cannot share its own memory with a script without copying it.
+v8_enable_sandbox=false
+
 symbol_level=0
 strip_debug_info=true
 treat_warnings_as_errors=false

@@ -36,6 +36,7 @@ Use `gh run list` to check CI status after modifying workflow files.
 All platforms share the same core args in `args/{Linux,macOS,Windows}.gn`:
 - Release build, monolithic (not component), no i18n, no test features
 - Embedded startup data, stripped symbols
+- Pointer compression on (V8's default for 64-bit targets), sandbox off (`v8_enable_sandbox=false`), so that an `ArrayBuffer` can use memory the embedder owns. Embedders define `V8_COMPRESS_POINTERS` and not `V8_ENABLE_SANDBOX`
 - `cc_wrapper` is set dynamically (ccache on Unix, sccache on Windows)
 - `target_cpu` and `v8_target_cpu` are set from detected architecture
 

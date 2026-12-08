@@ -13,6 +13,10 @@ v8_enable_test_features=false
 
 v8_use_external_startup_data=false
 
+# No sandbox. With it, an ArrayBuffer can only use memory inside the sandbox,
+# so a program cannot share its own memory with a script without copying it.
+v8_enable_sandbox=false
+
 # No zlib: V8 only needs it for an experimental flag, and its copy has the
 # same symbol names as Skia's (see v8_deconflict.ps1).
 v8_use_zlib=false
