@@ -18,10 +18,10 @@ jobs:
             platform: macos
           - os: macos-15-intel
             platform: macos-intel
-          - os: windows-latest
+          - os: windows-2022
             platform: windows
             target_cpu: x64
-          - os: windows-latest
+          - os: windows-2022
             platform: windows-arm
             target_cpu: arm64
     runs-on: ${{ matrix.os }}
@@ -84,6 +84,19 @@ jobs:
             *.tar.xz
             *.7z
           retention-days: 7
+
+      # V8 is built with clang-cl. This builds its hello-world sample against
+      # the library with MSVC and runs it, which fails if the library cannot
+      # be used from MSVC. It comes after the upload, so that a failure leaves
+      # the archive to look at; the failed job still stops a release.
+      - name: Setup MSVC
+        if: matrix.platform == 'windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Test V8 with MSVC
+        if: matrix.platform == 'windows'
+        shell: cmd
+        run: .\v8_test.bat
 
   release:
     runs-on: ubuntu-latest

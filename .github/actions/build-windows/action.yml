@@ -12,11 +12,6 @@ inputs:
     default: ''
     required: false
     type: string
-  run-tests:
-    description: 'Run sample smoke test'
-    default: 'false'
-    required: false
-    type: string
 
 runs:
   using: "composite"
@@ -276,6 +271,7 @@ runs:
         "V8_CLANG_VERSION=$clangVersion" | Out-File -FilePath "$Env:GITHUB_ENV" -Encoding utf8 -Append
 
         Write-Host "Using clang-cl: $($selected.ClangCl)"
+        & $selected.ClangCl --version
         Write-Host "Using clang resource dir: $($selected.ResourceDir)"
         Write-Host "Using clang base path: $clangBasePathForGn"
         Write-Host "Validated builtins library: $($selected.Builtins)"
@@ -298,14 +294,6 @@ runs:
         } else {
           Write-Host 'sccache not installed; skipping stats'
         }
-
-    - name: Setup Developer Command Prompt
-      uses: ilammy/msvc-dev-cmd@v1
-
-    - name: Test V8
-      if: ${{ inputs.run-tests == 'true' }}
-      shell: cmd
-      run: .\v8_test.bat
 
     - name: Archive V8
       shell: pwsh

@@ -44,11 +44,11 @@ xcopy /E /I /Q /Y "%dir%\v8\include" "%outputDir%"
 copy /Y "%dir%\v8\out\release\obj\v8_monolith.lib" "%outputDir%"
 copy /Y "%dir%\gn-args_%os%.txt" "%outputDir%"
 
-call "%dir%\v8_deconflict.bat" "%outputDir%\v8_monolith.lib"
-if errorlevel 1 (
-  echo Failed to deconflict.
-  exit /b %errorlevel%
-)
+rem The library is archived as it was built. archive.sh hides the abseil and
+rem zlib symbols of the Unix libraries (v8_deconflict.sh) so that they can be
+rem linked next to Skia and Dawn, which have their own copies. COFF objects
+rem have no such step: llvm-objcopy cannot make their symbols local. A program
+rem that links both links with /FORCE:MULTIPLE.
 
 where 7z >nul 2>nul
 if errorlevel 1 (

@@ -9,16 +9,38 @@ if not exist "%dir%\v8" (
   exit /b 1
 )
 
-call cl.exe /EHsc /std:c++20 /I"%dir%\v8" /I"%dir%\v8\include" ^
-  /Fe".\hello-world" "%dir%\v8\samples\hello-world.cc" ^
-  /link "%dir%\v8\out\release\obj\v8_monolith.lib" ^
-  /DEFAULTLIB:advapi32.lib /DEFAULTLIB:dbghelp.lib /DEFAULTLIB:winmm.lib
+set "lib=%dir%\v8\out\release\obj\v8_monolith.lib"
 
+if not exist "%lib%" (
+  echo %lib% not found
+  exit /b 1
+)
+
+rem The sample is built with MSVC (cl.exe), not with the clang-cl that built
+rem V8, to check that the library can be used from MSVC. V8's functions that
+rem take or return standard library types (NewDefaultPlatform returns a
+rem std::unique_ptr) only link if V8 was built against the MSVC standard
+rem library.
+rem
+rem /MT: V8 is built with the static release C runtime, and what links it has
+rem to use the same one. The two defines have to match the build (pointer
+rem compression and the sandbox are on by default for 64-bit targets): V8
+rem stops at startup if they do not.
+call cl.exe /nologo /EHsc /std:c++20 /Zc:__cplusplus /MT ^
+  /DV8_COMPRESS_POINTERS /DV8_ENABLE_SANDBOX ^
+  /I"%dir%\v8" /I"%dir%\v8\include" ^
+  /Fe".\hello-world" "%dir%\v8\samples\hello-world.cc" ^
+  /link "%lib%" ^
+  advapi32.lib dbghelp.lib winmm.lib ws2_32.lib bcrypt.lib
 if errorlevel 1 (
   echo Compilation failed
-  exit /b %errorlevel%
+  exit /b 1
 )
 
 call .\hello-world.exe
+if errorlevel 1 (
+  echo hello-world failed
+  exit /b 1
+)
 
 endlocal
