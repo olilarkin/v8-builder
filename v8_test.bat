@@ -9,10 +9,12 @@ if not exist "%dir%\v8" (
   exit /b 1
 )
 
-set "lib=%dir%\v8\out\release\obj\v8_monolith.lib"
+rem Not named "lib": LIB is where the linker looks for libraries, and the
+rem names of environment variables are not case sensitive.
+set "monolith=%dir%\v8\out\release\obj\v8_monolith.lib"
 
-if not exist "%lib%" (
-  echo %lib% not found
+if not exist "%monolith%" (
+  echo %monolith% not found
   exit /b 1
 )
 
@@ -30,7 +32,7 @@ call cl.exe /nologo /EHsc /std:c++20 /Zc:__cplusplus /MT ^
   /DV8_COMPRESS_POINTERS /DV8_ENABLE_SANDBOX ^
   /I"%dir%\v8" /I"%dir%\v8\include" ^
   /Fe".\hello-world" "%dir%\v8\samples\hello-world.cc" ^
-  /link "%lib%" ^
+  /link "%monolith%" ^
   advapi32.lib dbghelp.lib winmm.lib ws2_32.lib bcrypt.lib
 if errorlevel 1 (
   echo Compilation failed
