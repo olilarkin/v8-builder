@@ -12,7 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Not ubuntu-latest: the GCC of ubuntu-26.04 does not compile this V8
+          # (highway asks for a target, avx10.2-512, that it no longer has).
+          - os: ubuntu-24.04
             platform: linux
           - os: macos-latest
             platform: macos

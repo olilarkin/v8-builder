@@ -34,7 +34,7 @@ jobs:
           for platform in ${requested//,/ }; do
             case "$platform" in
               linux)
-                include="$(echo "$include" | jq '. + [{"os":"ubuntu-latest","platform":"linux"}]')"
+                include="$(echo "$include" | jq '. + [{"os":"ubuntu-24.04","platform":"linux"}]')"
                 ;;
               macos)
                 include="$(echo "$include" | jq '. + [{"os":"macos-latest","platform":"macos"}]')"
