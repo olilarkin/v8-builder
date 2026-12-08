@@ -18,11 +18,37 @@
 │   └── macOS.gn      # GN args for macOS
 ├── v8_compile.bat    # Compile V8 library for Windows
 ├── v8_compile.sh     # Compile V8 library for Linux and macOS
+├── v8_deconflict.ps1 # Keep the Windows library's abseil apart from Skia's and Dawn's
+├── v8_deconflict.sh  # The same for Linux and macOS, and zlib
 ├── v8_download.bat   # Download V8 source code for Windows
 ├── v8_download.sh    # Download V8 source code for Linux and macOS
 ├── v8_test.bat       # Test V8 library for Windows
 └── v8_test.sh        # Test V8 library for Linux and macOS
 ```
+
+## Using the Windows Library
+
+`v8_Windows_x64.7z` and `v8_Windows_arm64.7z` hold V8's headers, `v8_monolith.lib` and the GN arguments it was built with (`gn-args_Windows.txt`).
+
+V8 is built with clang-cl, but against Microsoft's C++ standard library (`use_custom_libcxx=false`) and not the libc++ that Chromium bundles. Parts of V8's API take and return standard library types (`v8::platform::NewDefaultPlatform()` returns a `std::unique_ptr`), and those only link when the program uses the same standard library as V8. So the library can be used from MSVC as well as from clang-cl. It is built with Visual Studio 2022 and needs that version or a later one.
+
+A program that links it has to:
+
+- use the static release C runtime: `/MT`, or `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` in CMake. That goes for its debug configuration too, since the linker refuses to mix runtimes.
+- define `V8_COMPRESS_POINTERS` and `V8_ENABLE_SANDBOX`, which are on in the build. V8 stops at startup when the program and the library disagree.
+- be compiled as C++20, with `/Zc:__cplusplus` for MSVC.
+- link `advapi32.lib`, `dbghelp.lib`, `winmm.lib` and `ws2_32.lib`.
+
+`v8_test.bat` builds V8's hello-world sample this way with `cl.exe`, and the workflows run it for x64.
+
+### Next to Skia and Dawn
+
+Skia and Dawn have their own copies of abseil and zlib, and two copies with the same symbol names cannot be linked into one program. The Windows library is built so that there are none in common:
+
+- without zlib (`v8_use_zlib=false`). V8 only uses it for an experimental flag.
+- with its abseil in a namespace of its own, `absl::v8_monolith` (`v8_deconflict.ps1 apply`, before the build). `v8_deconflict.ps1 check` fails a build whose library has an abseil symbol outside that namespace, or a zlib symbol.
+
+The Linux and macOS libraries get there another way: `v8_deconflict.sh` hides those symbols in the finished library, which the Windows object format has no means for.
 
 ## Custom Version Build
 

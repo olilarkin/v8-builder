@@ -33,7 +33,7 @@ call cl.exe /nologo /EHsc /std:c++20 /Zc:__cplusplus /MT ^
   /I"%dir%\v8" /I"%dir%\v8\include" ^
   /Fe".\hello-world" "%dir%\v8\samples\hello-world.cc" ^
   /link "%monolith%" ^
-  advapi32.lib dbghelp.lib winmm.lib ws2_32.lib bcrypt.lib
+  advapi32.lib dbghelp.lib winmm.lib ws2_32.lib
 if errorlevel 1 (
   echo Compilation failed
   exit /b 1
