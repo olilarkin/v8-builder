@@ -35,6 +35,12 @@ echo Building V8 for %os% %targetCpu%
 call :apply_backing_store_windows_patch "%v8Dir%\src\objects\backing-store.cc"
 if errorlevel 1 exit /b %errorlevel%
 
+powershell -NoProfile -ExecutionPolicy Bypass -File "%dir%\v8_deconflict.ps1" apply "%v8Dir%"
+if errorlevel 1 (
+  echo Error: failed to give abseil its own namespace.
+  exit /b 1
+)
+
 setlocal EnableDelayedExpansion
 
 set "args="

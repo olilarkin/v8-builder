@@ -44,11 +44,10 @@ xcopy /E /I /Q /Y "%dir%\v8\include" "%outputDir%"
 copy /Y "%dir%\v8\out\release\obj\v8_monolith.lib" "%outputDir%"
 copy /Y "%dir%\gn-args_%os%.txt" "%outputDir%"
 
-rem The library is archived as it was built. archive.sh hides the abseil and
-rem zlib symbols of the Unix libraries (v8_deconflict.sh) so that they can be
-rem linked next to Skia and Dawn, which have their own copies. COFF objects
-rem have no such step: llvm-objcopy cannot make their symbols local. A program
-rem that links both links with /FORCE:MULTIPLE.
+rem The library is archived as it was built. archive.sh changes the Unix
+rem libraries (v8_deconflict.sh) so that they can be linked next to Skia and
+rem Dawn, which have their own abseil and zlib. For Windows that is done before
+rem the build: see v8_deconflict.ps1.
 
 where 7z >nul 2>nul
 if errorlevel 1 (

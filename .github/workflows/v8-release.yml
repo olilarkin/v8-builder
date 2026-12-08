@@ -85,10 +85,16 @@ jobs:
             *.7z
           retention-days: 7
 
+      # The checks come after the upload, so that a failure leaves the archive
+      # to look at; the failed job still stops a release.
+      - name: Check for abseil and zlib symbols that clash
+        if: startsWith(matrix.platform, 'windows')
+        shell: pwsh
+        run: .\v8_deconflict.ps1 check v8\out\release\obj\v8_monolith.lib
+
       # V8 is built with clang-cl. This builds its hello-world sample against
       # the library with MSVC and runs it, which fails if the library cannot
-      # be used from MSVC. It comes after the upload, so that a failure leaves
-      # the archive to look at; the failed job still stops a release.
+      # be used from MSVC.
       - name: Setup MSVC
         if: matrix.platform == 'windows'
         uses: ilammy/msvc-dev-cmd@v1
