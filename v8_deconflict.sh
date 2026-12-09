@@ -89,16 +89,33 @@ case "$platform" in
         exit 1
         ;;
     esac
+    # The link stamps its output with a minimum macOS version, and without one
+    # it takes the version of the machine it runs on. A program that links the
+    # library is then warned that it "was built for newer 'macOS' version" than
+    # the program. V8's objects say which version they were compiled for
+    # (mac_deployment_target), so the link is given that one.
+    min_macos=$(otool -l "$lib_path" 2>/dev/null | awk '
+      $1 == "cmd" { cmd = $2 }
+      cmd == "LC_BUILD_VERSION" && $1 == "minos" { print $2; exit }
+      cmd == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2; exit }')
+    min_macos_flag=""
+    if [ -n "$min_macos" ]; then
+      echo "Minimum macOS version of V8's objects: $min_macos"
+      min_macos_flag="-mmacosx-version-min=$min_macos"
+    else
+      echo "WARNING: found no minimum macOS version in $lib_path"
+    fi
     # On modern Xcode, calling ld directly requires explicit -platform_version.
     # Use the compiler driver so platform metadata is provided automatically.
     if command -v xcrun >/dev/null 2>&1 && xcrun -f clang++ >/dev/null 2>&1; then
-      xcrun clang++ -nostdlib -arch "$darwin_arch" -r -o "$tmpdir/v8_combined.o" -Wl,-all_load "$lib_path"
+      xcrun clang++ -nostdlib -arch "$darwin_arch" $min_macos_flag -r -o "$tmpdir/v8_combined.o" -Wl,-all_load "$lib_path"
     elif command -v clang++ >/dev/null 2>&1; then
-      clang++ -nostdlib -arch "$darwin_arch" -r -o "$tmpdir/v8_combined.o" -Wl,-all_load "$lib_path"
+      clang++ -nostdlib -arch "$darwin_arch" $min_macos_flag -r -o "$tmpdir/v8_combined.o" -Wl,-all_load "$lib_path"
     else
       echo "Error: clang++ not found (required for macOS deconflict link)"
       exit 1
     fi
+    echo "Minimum macOS version of the combined object: $(otool -l "$tmpdir/v8_combined.o" 2>/dev/null | awk '$1 == "minos" { print $2; exit }')"
     ;;
   *)
     echo "Unsupported platform: $platform"

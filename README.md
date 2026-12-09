@@ -32,6 +32,8 @@ The libraries for all platforms are built with pointer compression, which is V8'
 
 The sandbox is off because of what it does to `ArrayBuffer`: with it, a buffer's memory has to be inside the sandbox, so a program cannot give a script its own memory (audio samples, an image, a mapped GPU buffer) without copying it. `v8::ArrayBuffer::NewBackingStore(data, ...)` with memory from elsewhere is a fatal error in a sandboxed V8.
 
+The macOS libraries are built for macOS 12 and later, which is V8's own setting (`mac_deployment_target`).
+
 ## Using the Windows Library
 
 `v8_Windows_x64.7z` and `v8_Windows_arm64.7z` hold V8's headers, `v8_monolith.lib` and the GN arguments it was built with (`gn-args_Windows.txt`).
