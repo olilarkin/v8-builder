@@ -26,3 +26,10 @@ strip_debug_info=true
 treat_warnings_as_errors=false
 use_custom_libcxx=false
 use_custom_libcxx_for_host=false
+
+# Keep the C runtime's malloc and operator new. With the allocator shim the
+# library brings its own (PartitionAlloc), and a DLL that links V8 then
+# allocates from a heap that the program around it frees into the C runtime's,
+# which corrupts the heap (e.g. a program deleting an object the DLL created).
+use_allocator_shim=false
+use_partition_alloc_as_malloc=false
